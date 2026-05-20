@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot Test Case Suite</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        
+        <!-- SIDEBAR PANEL (LEFT) -->
+        <aside class="sidebar-panel" id="sidebar">
+            <div class="brand-header">
+                <div class="brand-logo">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="logo-icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <span>ANTIGRAVITY <span class="accent-text">TESTER</span></span>
+                </div>
+                <span class="badge">Chatbot Core</span>
+            </div>
+
+            <!-- Configuration Block -->
+            <div class="config-section">
+                <div class="section-title-wrapper">
+                    <h3 class="section-title">CẤU HÌNH KẾT NỐI</h3>
+                    <button class="icon-btn-toggle" id="btn-toggle-config" aria-label="Toggle Configuration">
+                        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                    </button>
+                </div>
+                
+                <div class="config-fields" id="config-fields-container">
+                    <div class="input-group">
+                        <label for="config-url">Target API URL</label>
+                        <input type="text" id="config-url" value="https://minichatai-production.up.railway.app/api/chat/message" placeholder="https://...">
+                    </div>
+                    <div class="input-group">
+                        <label for="config-api-key">X-API-Key</label>
+                        <input type="password" id="config-api-key" value="minichat-ai-core-secret-key" placeholder="API secret key">
+                    </div>
+                    <div class="grid-2-col">
+                        <div class="input-group">
+                            <label for="config-customer-id">Customer ID</label>
+                            <input type="number" id="config-customer-id" value="6" min="1">
+                        </div>
+                        <div class="input-group">
+                            <label for="config-business-id">Business ID</label>
+                            <input type="number" id="config-business-id" value="1" min="1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload Block -->
+            <div class="upload-section">
+                <h3 class="section-title">TẢI LÊN KỊCH BẢN (.md, .txt)</h3>
+                <div class="drop-zone" id="file-drop-zone">
+                    <input type="file" id="file-input" accept=".md,.txt" style="display: none;">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" class="upload-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <p class="drop-text">Kéo thả file kịch bản hoặc <span>nhấp để chọn</span></p>
+                    <span class="file-info" id="file-loaded-info">Chưa chọn file</span>
+                </div>
+            </div>
+
+            <!-- Test Cases Tree -->
+            <div class="tree-section">
+                <div class="tree-header">
+                    <h3 class="section-title">DANH SÁCH TEST CASE</h3>
+                    <span class="cases-count" id="cases-count-badge">0 Cases</span>
+                </div>
+                <div class="search-bar">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="case-search" placeholder="Tìm kiếm kịch bản...">
+                </div>
+                <div class="tree-container" id="test-cases-tree">
+                    <!-- Tree items will be dynamically injected here -->
+                    <div class="tree-placeholder">Đang tải kịch bản mặc định...</div>
+                </div>
+            </div>
+
+            <!-- Sidebar Actions -->
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-full" id="btn-batch-run">
+                    <svg class="btn-icon" viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    Chạy Tất Cả (Batch Test)
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN WORKSPACE PANEL (CENTER) -->
+        <main class="main-panel">
+            <header class="workspace-header">
+                <div class="case-meta">
+                    <span class="meta-category" id="current-case-category">I. Đối thoại chào hỏi</span>
+                    <h1 class="meta-title" id="current-case-title">Scenario 1 (Default Case)</h1>
+                </div>
+                <div class="workspace-actions">
+                    <button class="btn-circle" id="btn-reset-case" title="Reset Test Case">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="workspace-content">
+                
+                <!-- Dialog Simulator -->
+                <div class="panel-card dialog-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <span class="indicator blink-green"></span>
+                            TRÌNH MÔ PHỎNG ĐỐI THOẠI
+                        </div>
+                        <span class="panel-hint">Click vào tin nhắn USER (C) để chọn turn kiểm tra</span>
+                    </div>
+                    
+                    <div class="dialog-simulator-container">
+                        <div class="chat-container" id="chat-messages-container">
+                            <!-- Chat bubbles will be dynamically injected here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Request Payload Preview -->
+                <div class="panel-card payload-card">
+                    <div class="panel-header">
+                        <div class="panel-title">DỰ PHÒNG REQUEST (JSON PAYLOAD)</div>
+                        <button class="btn-copy-code" id="btn-copy-payload">Copy JSON</button>
+                    </div>
+                    <div class="code-container">
+                        <pre><code id="payload-preview-code">{}</code></pre>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- TESTING HUB PANEL (RIGHT) -->
+        <section class="hub-panel">
+            <div class="hub-header">
+                <h2 class="hub-title">TRUNG TÂM KIỂM THỬ</h2>
+                <span class="hub-indicator offline" id="connection-status">Sẵn sàng</span>
+            </div>
+
+            <div class="hub-content">
+                
+                <!-- Primary Action Button -->
+                <div class="trigger-container">
+                    <button class="btn-test-action" id="btn-run-single-test" disabled>
+                        <span class="btn-test-shine"></span>
+                        <span class="btn-test-content">
+                            <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="test-icon"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            TEST (GỬI REQUEST)
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Live Loader -->
+                <div class="testing-loader-container hidden" id="testing-loader">
+                    <div class="premium-spinner"></div>
+                    <span class="loader-text">Đang gửi request và phân tích câu trả lời...</span>
+                </div>
+
+                <!-- Test Result Overview Grid -->
+                <div class="result-overview-grid hidden" id="result-overview">
+                    <div class="metric-card" id="metric-status">
+                        <span class="metric-label">TRẠNG THÁI HTTP</span>
+                        <span class="metric-val text-green" id="res-status-code">200</span>
+                    </div>
+                    <div class="metric-card" id="metric-latency">
+                        <span class="metric-label">PHẢN HỒI</span>
+                        <span class="metric-val text-blue" id="res-latency">142ms</span>
+                    </div>
+                    <div class="metric-card" id="metric-match">
+                        <span class="metric-label">ĐỘ KHỚP</span>
+                        <span class="metric-val text-purple" id="res-match">94.2%</span>
+                    </div>
+                </div>
+
+                <!-- Result Status Banner -->
+                <div class="test-banner hidden" id="result-status-banner">
+                    <!-- Dynamic state will be injected here -->
+                </div>
+
+                <!-- Visual Response Comparison -->
+                <div class="panel-card comparison-card hidden" id="comparison-card-el">
+                    <div class="panel-header">
+                        <div class="panel-title">SO SÁNH CÂU TRẢ LỜI</div>
+                    </div>
+                    <div class="comparison-content">
+                        <div class="comparison-row">
+                            <span class="comp-label">KỲ VỌNG (EXPECTED)</span>
+                            <div class="comp-box expected-box" id="diff-expected">
+                                <!-- Dynamic diff HTML -->
+                            </div>
+                        </div>
+                        <div class="comparison-row">
+                            <span class="comp-label">THỰC TẾ (ACTUAL ANSWER)</span>
+                            <div class="comp-box actual-box" id="diff-actual">
+                                <!-- Dynamic diff HTML -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Full JSON Response Panel -->
+                <div class="panel-card raw-response-card hidden" id="raw-response-card-el">
+                    <div class="panel-header">
+                        <div class="panel-title">RAW RESPONSE BODY (JSON)</div>
+                        <button class="btn-copy-code" id="btn-copy-response">Copy</button>
+                    </div>
+                    <div class="code-container max-height-300">
+                        <pre><code id="response-preview-code">{}</code></pre>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- BATCH TEST RESULTS MODAL -->
+    <div class="modal-overlay hidden" id="batch-modal">
+        <div class="modal-container">
+            <header class="modal-header">
+                <div class="modal-title-wrapper">
+                    <h2>KẾT QUẢ KIỂM THỬ BÀN BỘ (BATCH RUN)</h2>
+                    <span class="modal-subtitle" id="batch-subtitle">Chạy toàn bộ các test case kịch bản</span>
+                </div>
+                <button class="modal-close-btn" id="btn-close-batch-modal">&times;</button>
+            </header>
+            
+            <div class="modal-body">
+                
+                <!-- Batch Dashboard -->
+                <div class="batch-dashboard">
+                    <!-- Circular Progress -->
+                    <div class="progress-ring-wrapper">
+                        <svg class="progress-ring" width="120" height="120">
+                            <circle class="progress-ring-circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="10" fill="transparent" r="50" cx="60" cy="60"/>
+                            <circle class="progress-ring-circle" id="batch-progress-circle" stroke="#6366f1" stroke-dasharray="314.16" stroke-dashoffset="314.16" stroke-width="10" stroke-linecap="round" fill="transparent" r="50" cx="60" cy="60"/>
+                        </svg>
+                        <div class="progress-percentage-label">
+                            <span class="percentage" id="batch-percentage">0%</span>
+                            <span class="fraction" id="batch-fraction">0/0 Run</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Analytics Grid -->
+                    <div class="batch-analytics-grid">
+                        <div class="batch-analytic-card passed">
+                            <span class="analytic-lbl">ĐẠT (PASSED)</span>
+                            <span class="analytic-val text-green" id="batch-passed-count">0</span>
+                        </div>
+                        <div class="batch-analytic-card failed">
+                            <span class="analytic-lbl">THẤT BẠI (FAILED)</span>
+                            <span class="analytic-val text-red" id="batch-failed-count">0</span>
+                        </div>
+                        <div class="batch-analytic-card avg-latency">
+                            <span class="analytic-lbl">PHẢN HỒI TRUNG BÌNH</span>
+                            <span class="analytic-val text-blue" id="batch-avg-latency">0ms</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Batch Progress Bar -->
+                <div class="batch-bar-container">
+                    <div class="batch-bar-fill" id="batch-bar-fill-el" style="width: 0%;"></div>
+                </div>
+
+                <!-- Batch Detailed Table -->
+                <div class="batch-table-wrapper">
+                    <table class="batch-table">
+                        <thead>
+                            <tr>
+                                <th>Test Case ID</th>
+                                <th>Danh mục</th>
+                                <th>Scenario</th>
+                                <th>Kỳ vọng</th>
+                                <th>Kết quả</th>
+                                <th>Thời gian</th>
+                                <th>Độ khớp</th>
+                                <th style="text-align: center;">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="batch-results-tbody">
+                            <!-- Dynamic rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <footer class="modal-footer">
+                <button class="btn btn-secondary" id="btn-close-batch-footer">Đóng báo cáo</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-notification hidden" id="toast">
+        <span class="toast-message" id="toast-text">Thông báo mặc định</span>
+    </div>
+
+    <!-- Application Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
